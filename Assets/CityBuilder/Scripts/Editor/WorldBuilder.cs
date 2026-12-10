@@ -194,7 +194,7 @@ namespace CityBuilder.EditorTools
             camData.antialiasingQuality = AntialiasingQuality.High;
             camData.renderShadows = true;
             var fly = camGo.AddComponent<DebugFlyCamera>();
-            var overlay = camGo.AddComponent<DebugOverlay>();
+            var overlay = camGo.AddComponent<CityBuilder.DebugTools.DebugOverlay>();
             overlay.flyCamera = fly;
             overlay.vegetation = vr;
             camGo.transform.position = new Vector3(150f, 110f, -1000f);

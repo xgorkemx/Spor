@@ -56,7 +56,6 @@ namespace CityBuilder.EditorTools
             urp.mainLightShadowmapResolution = 4096;
             urp.shadowDepthBias = 1.0f;
             urp.shadowNormalBias = 0.8f;
-            urp.additionalLightsRenderingMode = LightRenderingMode.PerPixel;
             urp.colorGradingMode = ColorGradingMode.HighDynamicRange;
             urp.useSRPBatcher = true;
             AssetUtil.Save(urp, assetPath);
