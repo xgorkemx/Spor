@@ -32,3 +32,4 @@ sysinfo.txt
 # Python
 __pycache__/
 *.pyc
+/Assets/DefaultVolumeProfile.asset*
