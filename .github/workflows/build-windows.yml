@@ -1,0 +1,141 @@
+# CityBuilder World - Windows (.exe) derlemesi
+#
+# Akis:
+#   1) Python ile dunya verisi uretilir (heightmap, splat, bitki ornekleri)  -> WorldData/
+#   2) CC0 dokular / modeller Poly Haven + ambientCG'den indirilir             -> Assets/CityBuilder/Generated/, WorldData/models
+#   3) GameCI Docker imajindaki Unity 6000.0.87f1 sahneyi olusturur ve Windows 64-bit (.exe, Mono) derler
+#   4) Sonuc "CityBuilder-Windows" artifact'i olarak yuklenir
+#
+# Gerekli GitHub secret'lari (Settings -> Secrets and variables -> Actions):
+#   UNITY_LICENSE   : Unity_lic.ulf dosyasinin TAM icerigi (Unity Personal)
+#   UNITY_EMAIL     : Unity hesabi e-postasi
+#   UNITY_PASSWORD  : Unity hesabi sifresi
+# Bu degerleri asla koda veya sohbete yazmayin.
+
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UNITY_VERSION: 6000.0.87f1
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.0.87f1-windows-mono-4
+
+jobs:
+  build:
+    name: Windows 64-bit (.exe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Unity lisans secret'larini kontrol et
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$UNITY_LICENSE" ] && missing="$missing UNITY_LICENSE"
+          [ -z "$UNITY_EMAIL" ] && missing="$missing UNITY_EMAIL"
+          [ -z "$UNITY_PASSWORD" ] && missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Eksik GitHub secret:$missing. README.md -> 'Unity lisansi ve GitHub secret'lari' bolumune bakin."
+            exit 1
+          fi
+          echo "Lisans secret'lari mevcut."
+
+      - name: Disk alani ac
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          docker-images: true
+          swap-storage: false
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: Tools/requirements.txt
+
+      - name: Python bagimliliklari
+        run: pip install -r Tools/requirements.txt
+
+      - name: Dunya verisi / asset onbellegi
+        id: worldcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            WorldData
+            Assets/CityBuilder/Generated/Textures
+          key: worlddata-v1-${{ hashFiles('Tools/**') }}
+
+      - name: Dunyayi uret (heightmap, nehirler, gol, bitki ornekleri)
+        if: steps.worldcache.outputs.cache-hit != 'true'
+        run: |
+          python3 -I Tools/worldgen/generate_world.py . --out WorldData/source
+          python3 -I Tools/worldgen/export_unity.py WorldData/source WorldData/unity
+
+      - name: CC0 asset'leri indir (Poly Haven, ambientCG)
+        if: steps.worldcache.outputs.cache-hit != 'true'
+        run: python3 -I Tools/assets/fetch_assets.py .
+
+      - name: Uretilen veri ozeti
+        run: |
+          du -sh WorldData/* Assets/CityBuilder/Generated/Textures/* || true
+          ls -la WorldData/unity WorldData/models
+
+      - name: Unity Library onbellegi
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-win64-${{ env.UNITY_VERSION }}-${{ hashFiles('Packages/**', 'ProjectSettings/**', 'Assets/**/*.cs', 'Assets/**/*.shader') }}
+          restore-keys: |
+            Library-win64-${{ env.UNITY_VERSION }}-
+
+      - name: Unity ile sahneyi olustur ve Windows .exe derle
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: ${{ env.UNITY_IMAGE }}
+          targetPlatform: StandaloneWindows64
+          buildName: CityBuilder
+          buildsPath: build
+          buildMethod: CityBuilder.EditorTools.WorldBuilder.BuildWindowsCI
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Derleme icerigi
+        if: always()
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build Library 2>/dev/null || true
+          ls -la build/StandaloneWindows64 || true
+          du -sh build/StandaloneWindows64 || true
+
+      - name: Artifact yukle (CityBuilder-Windows)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CityBuilder-Windows
+          path: build/StandaloneWindows64
+          if-no-files-found: error
+          retention-days: 14
