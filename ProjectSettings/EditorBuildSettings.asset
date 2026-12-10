@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/CityBuilder/Generated/Scenes/World.unity
+    guid: de8cb83e088d39a55b6686dc3b343c32
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
