@@ -3,7 +3,7 @@
 # Akis:
 #   1) Python ile dunya verisi uretilir (heightmap, splat, bitki ornekleri)  -> WorldData/
 #   2) CC0 dokular / modeller Poly Haven + ambientCG'den indirilir             -> Assets/CityBuilder/Generated/, WorldData/models
-#   3) GameCI Docker imajindaki Unity 6000.0.87f1 sahneyi olusturur ve Windows 64-bit (.exe, Mono) derler
+#   3) GameCI Docker imajindaki Unity 6000.3.30f1 sahneyi olusturur ve Windows 64-bit (.exe, Mono) derler
 #   4) Sonuc "CityBuilder-Windows" artifact'i olarak yuklenir
 #
 # Gerekli GitHub secret'lari (Settings -> Secrets and variables -> Actions):
@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  UNITY_VERSION: 6000.0.87f1
-  UNITY_IMAGE: unityci/editor:ubuntu-6000.0.87f1-windows-mono-4
+  UNITY_VERSION: 6000.3.30f1
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.3.30f1-windows-mono-4
 
 jobs:
   build:
