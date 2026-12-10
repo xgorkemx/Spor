@@ -71,6 +71,25 @@ namespace CityBuilder.EditorTools
             }
         }
 
+        /// <summary>Linux player of the already generated world (used to take in-game screenshots on a Linux machine).</summary>
+        public static void BuildLinuxCI()
+        {
+            try
+            {
+                string path = Arg("-customBuildPath");
+                if (string.IsNullOrEmpty(path)) path = Path.Combine(BuildPaths.ProjectRoot, "Build", "Linux", "CityBuilder.x86_64");
+                Report report = null;
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildPaths.WorldScene) == null) report = BuildWorld();
+                bool ok = BuildPlayer(path, report, BuildTarget.StandaloneLinux64);
+                EditorApplication.Exit(ok ? 0 : 1);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[Build] FAILED: " + e);
+                EditorApplication.Exit(1);
+            }
+        }
+
         static string Arg(string name)
         {
             var args = System.Environment.GetCommandLineArgs();
@@ -263,14 +282,14 @@ namespace CityBuilder.EditorTools
             return profile;
         }
 
-        public static bool BuildPlayer(string exePath, Report world = null)
+        public static bool BuildPlayer(string exePath, Report world = null, BuildTarget target = BuildTarget.StandaloneWindows64)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(exePath));
             var opts = new BuildPlayerOptions
             {
                 scenes = new[] { BuildPaths.WorldScene },
                 locationPathName = exePath,
-                target = BuildTarget.StandaloneWindows64,
+                target = target,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.None,
             };
