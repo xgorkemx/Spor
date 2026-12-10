@@ -7,7 +7,7 @@ yalnızca **dünya** var: kamera/yol/bina/ekonomi sistemleri PART 2+ içindir.
 
 | | |
 |---|---|
-| Motor | Unity **6000.3.30f1** (Unity 6.3 LTS), Universal Render Pipeline 17.0.4 |
+| Motor | Unity **6000.3.30f1** (Unity 6.3 LTS), Universal Render Pipeline 17.3.0 |
 | Hedef | Windows 64-bit `.exe` (Mono), D3D11 / D3D12 / Vulkan |
 | Harita | 4 km × 4 km oynanabilir alan, 6,144 km × 6,144 km toplam arazi (ufuk için) |
 | Arazi | 6 × 6 = 36 Terrain tile (1024 m), 513² heightmap / tile (2 m çözünürlük), collider'lı |

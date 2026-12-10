@@ -16,7 +16,7 @@ NC (ticari olmayan), ND, "editorial only" ya da lisansı belirsiz hiçbir asset 
 | Bileşen | Sürüm | Lisans | Oyuna dahil mi |
 |---|---|---|---|
 | Unity Editor / Player | 6000.3.30f1 | Unity Personal (Unity Terms of Service) | Evet (runtime) |
-| Universal Render Pipeline (com.unity.render-pipelines.universal) | 17.0.4 | Unity Companion License | Evet |
+| Universal Render Pipeline (com.unity.render-pipelines.universal) | 17.3.0 | Unity Companion License | Evet |
 | Unity UI (com.unity.ugui) | 2.0.0 | Unity Companion License | Evet |
 | GameCI unity-builder (GitHub Action) | v4 | MIT | Hayır (yalnızca CI) |
 | unityci/editor Docker imajı | ubuntu-6000.3.30f1-windows-mono-4 | GameCI (MIT) + Unity lisansı | Hayır (yalnızca CI) |
